@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Disease Prediction using Ensemble Machine Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#overview" class="brand">
+        <span class="brand-icon" aria-hidden="true">❤️</span>
+        <div>
+          <span class="brand-title">CardioEnsemble ML</span>
+          <span class="brand-sub">Heart Disease Prediction</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#predict">Predict</a>
+        <a href="#eda">EDA &amp; Insights</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero / Overview Section -->
+  <section id="overview" class="hero">
+    <div class="container">
+      <div class="hero-badge">
+        <span>Ensemble Machine Learning</span>
+        <span>·</span>
+        <span>XGBoost + LightGBM + Optuna</span>
+      </div>
+      <h1>Heart Disease Prediction using Ensemble Machine Learning</h1>
+      <p class="hero-subtitle">
+        A machine learning system focused on predicting the presence of heart disease using
+        advanced ensemble learning techniques, Optuna hyperparameter optimization, custom
+        feature engineering, and exploratory data analysis.
+      </p>
+      <div class="hero-actions">
+        <a href="#predict" class="btn btn-primary">Run Live Prediction</a>
+        <a href="#eda" class="btn btn-secondary">Explore EDA Plots</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Test ROC-AUC Score</div>
+          <div class="kpi-value">0.9558</div>
+          <div class="kpi-meta">Soft Voting Ensemble (XGB + LGB)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Training Dataset</div>
+          <div class="kpi-value">250</div>
+          <div class="kpi-meta">Patient records · 0 missing values</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cross-Validation</div>
+          <div class="kpi-value">5-Fold</div>
+          <div class="kpi-meta">Stratified K-Fold · Optuna tuned</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Feature Pipeline</div>
+          <div class="kpi-value">13 → 21</div>
+          <div class="kpi-meta">13 clinical + 8 engineered features</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Predictor Section -->
+  <section id="predict" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Live Model Inference</span>
+          <h2>Interactive Heart Disease Predictor</h2>
+          <p>
+            Enter patient medical and physiological attributes below to run real-time inference
+            using the trained <code>model/ensemble_model.pkl</code> pipeline.
+          </p>
+        </div>
+        <div class="preset-bar">
+          <span class="preset-label">Quick Samples (<code>train.csv</code>):</span>
+          <button type="button" class="btn-chip" data-preset="0">Row #0 (Presence)</button>
+          <button type="button" class="btn-chip" data-preset="1">Row #1 (Absence)</button>
+          <button type="button" class="btn-chip" data-preset="2">Row #4 (Severe)</button>
+        </div>
+      </div>
+
+      <div class="predictor-grid">
+        <!-- Input Form -->
+        <form id="predict-form" class="card form-card">
+          <div class="form-group-title">Demographics &amp; Basic Vitals</div>
+          <div class="inputs-grid">
+            <label class="field">
+              <span>Age (years)</span>
+              <input type="number" name="age" min="18" max="120" value="58" required />
+              <small>Dataset range: 29 – 77</small>
+            </label>
+            <label class="field">
+              <span>Sex</span>
+              <select name="sex">
+                <option value="1" selected>1 — Male</option>
+                <option value="0">0 — Female</option>
+              </select>
+              <small>Binary encoded (0/1)</small>
+            </label>
+            <label class="field">
+              <span>Resting BP (mm Hg)</span>
+              <input type="number" name="bp" min="60" max="250" value="152" required />
+              <small>High threshold ≥ 140 mm Hg</small>
+            </label>
+            <label class="field">
+              <span>Cholesterol (mg/dl)</span>
+              <input type="number" name="cholesterol" min="80" max="650" value="239" required />
+              <small>High threshold ≥ 240 mg/dl</small>
+            </label>
+            <label class="field">
+              <span>FBS over 120 mg/dl</span>
+              <select name="fbs_over_120">
+                <option value="0" selected>0 — False (≤ 120)</option>
+                <option value="1">1 — True (&gt; 120)</option>
+              </select>
+              <small>Fasting Blood Sugar</small>
+            </label>
+          </div>
+
+          <div class="form-group-title">Cardiac &amp; Exercise Metrics</div>
+          <div class="inputs-grid">
+            <label class="field">
+              <span>Chest Pain Type</span>
+              <select name="chest_pain_type">
+                <option value="1">1 — Typical Angina</option>
+                <option value="2">2 — Atypical Angina</option>
+                <option value="3">3 — Non-anginal Pain</option>
+                <option value="4" selected>4 — Asymptomatic</option>
+              </select>
+              <small>Risk flag if type &gt; 2</small>
+            </label>
+            <label class="field">
+              <span>Resting EKG Results</span>
+              <select name="ekg_results">
+                <option value="0" selected>0 — Normal</option>
+                <option value="1">1 — ST-T Wave Abnormality</option>
+                <option value="2">2 — LV Hypertrophy</option>
+              </select>
+              <small>Electrocardiogram (0–2)</small>
+            </label>
+            <label class="field">
+              <span>Max Heart Rate (bpm)</span>
+              <input type="number" name="max_hr" min="50" max="230" value="158" required />
+              <small>Dataset range: 71 – 202</small>
+            </label>
+            <label class="field">
+              <span>Exercise Induced Angina</span>
+              <select name="exercise_angina">
+                <option value="0">0 — No</option>
+                <option value="1" selected>1 — Yes</option>
+              </select>
+              <small>Angina during exercise</small>
+            </label>
+          </div>
+
+          <div class="form-group-title">ST Segment, Fluoroscopy &amp; Thallium</div>
+          <div class="inputs-grid">
+            <label class="field">
+              <span>ST Depression</span>
+              <input type="number" name="st_depression" step="0.1" min="0" max="10" value="3.6" required />
+              <small>Exercise vs rest (0.0 – 6.2)</small>
+            </label>
+            <label class="field">
+              <span>Slope of ST</span>
+              <select name="slope_of_st">
+                <option value="1">1 — Upsloping</option>
+                <option value="2" selected>2 — Flat</option>
+                <option value="3">3 — Downsloping</option>
+              </select>
+              <small>Peak exercise ST slope</small>
+            </label>
+            <label class="field">
+              <span>Number of Vessels Fluro</span>
+              <select name="number_of_vessels_fluro">
+                <option value="0">0 — None</option>
+                <option value="1">1 — Mild</option>
+                <option value="2" selected>2 — Moderate</option>
+                <option value="3">3 — Severe</option>
+              </select>
+              <small>Major vessels (0–3)</small>
+            </label>
+            <label class="field">
+              <span>Thallium Stress Test</span>
+              <select name="thallium">
+                <option value="3">3 — Normal</option>
+                <option value="6">6 — Fixed Defect</option>
+                <option value="7" selected>7 — Reversible Defect</option>
+              </select>
+              <small>High risk if ≥ 6</small>
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <button type="submit" id="predict-btn" class="btn btn-primary btn-full">
+              Predict Heart Disease Risk
+            </button>
+          </div>
+        </form>
+
+        <!-- Output Card -->
+        <div class="result-column">
+          <div class="card result-card" id="result-card">
+            <div class="result-header">
+              <span class="result-title">Ensemble Prediction</span>
+              <span id="risk-badge" class="badge badge-high">High Risk</span>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 200 120" class="gauge-svg" aria-hidden="true">
+                <path d="M 20 100 A 80 80 0 0 1 180 100" class="gauge-track" />
+                <path d="M 20 100 A 80 80 0 0 1 180 100" id="gauge-fill" class="gauge-fill" />
+              </svg>
+              <div class="gauge-center">
+                <div id="prob-value" class="gauge-pct">--%</div>
+                <div class="gauge-sub">Heart Disease Probability</div>
+              </div>
+            </div>
+
+            <div class="prediction-banner" id="prediction-banner">
+              <div class="pred-class-label">Predicted Class</div>
+              <div id="pred-label" class="pred-class-value">Waiting for input...</div>
+            </div>
+
+            <div id="error-box" class="error-box hidden"></div>
+          </div>
+
+          <div class="card engineered-card">
+            <div class="engineered-header">
+              <h3>FeatureEngineering Output</h3>
+              <span class="mono-tag">8 derived features</span>
+            </div>
+            <p class="engineered-desc">
+              Live values computed by <code>FeatureEngineering.transform()</code> before passing to XGBoost &amp; LightGBM:
+            </p>
+            <div class="engineered-grid" id="engineered-grid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDA & Key Insights Section -->
+  <section id="eda" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Exploratory Data Analysis</span>
+          <h2>Visualizations &amp; Key Insights</h2>
+          <p>
+            Original diagnostic and exploratory plots generated in <code>notebook/main.ipynb</code> and saved in <code>eda/</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="eda-layout">
+        <div class="card eda-viewer">
+          <div class="eda-tabs" role="tablist">
+            <button type="button" class="eda-tab active" data-img="/eda/target_distribution.png" data-title="Target Distribution" data-caption="Class balance across 630,000 records: 347,546 Absence (55.17%) vs 282,454 Presence (44.83%).">Target Distribution</button>
+            <button type="button" class="eda-tab" data-img="/eda/correlation_heatmap.png" data-title="Correlation Heatmap" data-caption="Pairwise Pearson correlations showing Thallium (0.61), Chest pain type (0.46), and Exercise angina (0.44) as top predictors.">Correlation Heatmap</button>
+            <button type="button" class="eda-tab" data-img="/eda/age_vs_heart-disease.png" data-title="Age vs Heart Disease" data-caption="Age distribution stratified by Heart Disease presence (1) vs absence (0).">Age vs Heart Disease</button>
+            <button type="button" class="eda-tab" data-img="/eda/chest-pain_vs_heart-disease.png" data-title="Chest Pain Type vs Heart Disease" data-caption="Type 4 (Asymptomatic) chest pain shows a strong association with Heart Disease presence.">Chest Pain vs Disease</button>
+            <button type="button" class="eda-tab" data-img="/eda/roc_curve.png" data-title="ROC Curve (AUC = 0.9558)" data-caption="Receiver Operating Characteristic curve evaluated on the 30% stratified test split (ROC-AUC = 0.9558).">ROC Curve</button>
+            <button type="button" class="eda-tab" data-img="/eda/confusion_matrix.png" data-title="Confusion Matrix" data-caption="Classification performance of the Soft Voting Ensemble on the held-out test set.">Confusion Matrix</button>
+          </div>
+          <div class="eda-stage">
+            <img id="eda-image" src="/eda/target_distribution.png" alt="Target Distribution" />
+          </div>
+          <div class="eda-caption-bar">
+            <strong id="eda-title">Target Distribution</strong>
+            <span id="eda-caption">Class balance across 630,000 records: 347,546 Absence (55.17%) vs 282,454 Presence (44.83%).</span>
+          </div>
+        </div>
+
+        <div class="eda-sidebar">
+          <div class="card">
+            <h3>Key Insights</h3>
+            <ul class="insights-list">
+              <li>Chest pain type has strong correlation with heart disease (<code>0.4607</code>).</li>
+              <li>Exercise-induced angina significantly impacts prediction (<code>0.4419</code>).</li>
+              <li>ST depression (<code>0.4306</code>) and maximum heart rate are highly informative features.</li>
+              <li>Thallium stress test result is the strongest single linear correlate (<code>0.6058</code>).</li>
+              <li>Dataset contains <strong>no missing values</strong>, making preprocessing cleaner and more reliable.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Correlation with Heart Disease</h3>
+            <div id="corr-bars" class="corr-bars">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Heart Disease Prediction using Ensemble Machine Learning</strong>
+        <p>Powered by XGBoost + LightGBM Soft Voting Ensemble</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

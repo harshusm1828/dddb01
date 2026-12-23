@@ -1,0 +1,10 @@
+.venv/
+.venv.zip
+.git/
+.vscode/
+data/
+notebook/
+__pycache__/
+*.pyc
+*.pptx
+*.zip
