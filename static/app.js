@@ -74,6 +74,16 @@ function getFormPayload() {
   };
 }
 
+// FastAPI returns validation errors as an array of { loc, msg } objects.
+function formatErrorDetail(detail) {
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d) => `${(d.loc || []).filter((p) => p !== "body").join(".")}: ${d.msg}`)
+      .join("; ");
+  }
+  return typeof detail === "string" ? detail : "";
+}
+
 async function runPrediction() {
   errorBox.classList.add("hidden");
   predictBtn.disabled = true;
@@ -85,9 +95,9 @@ async function runPrediction() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(getFormPayload()),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.detail || "Prediction failed");
+      throw new Error(formatErrorDetail(data.detail) || `Prediction failed (HTTP ${res.status})`);
     }
     updateGauge(data.probability_pct, data.risk_level, data.label, data.prediction);
     renderEngineeredFeatures(data.engineered_features);
